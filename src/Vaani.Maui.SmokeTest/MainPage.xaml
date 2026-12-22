@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" x:Class="Vaani.Maui.SmokeTest.MainPage" Title="MAUI Smoke Test" BackgroundColor="{StaticResource PageBackground}">
+  <VerticalStackLayout Padding="30" Spacing="18" VerticalOptions="Center">
+    <Label Text="MAUI IS WORKING" FontSize="28" FontAttributes="Bold" TextColor="#166534" HorizontalTextAlignment="Center" />
+    <Label Text="This is a clean .NET MAUI native Android app. No Blazor, WebView, plugins, or application services are included." FontSize="16" TextColor="#1E293B" HorizontalTextAlignment="Center" />
+    <Button x:Name="CounterButton" Text="Tap count: 0" Clicked="OnCounterClicked" HorizontalOptions="Center" />
+  </VerticalStackLayout>
+</ContentPage>
