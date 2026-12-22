@@ -1,0 +1,16 @@
+@page "/"
+<main class="container">
+    <div class="status">BL A Z O R  H Y B R I D</div>
+    <h1>MAUI + BLAZOR IS WORKING</h1>
+    <p class="lead">The native MAUI app successfully loaded this interactive Razor component inside BlazorWebView.</p>
+    <div class="panel">
+        <p>Interactive counter</p>
+        <strong>@count</strong>
+        <button @onclick="Increment">Click to increase</button>
+    </div>
+    <p class="footer">Vaani MAUI Blazor Smoke Test · .NET 10 · Android</p>
+</main>
+@code {
+    private int count;
+    private void Increment() => count++;
+}
