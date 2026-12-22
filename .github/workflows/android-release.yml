@@ -38,6 +38,9 @@ jobs:
       - name: Publish Android Release APK
         run: dotnet publish src/Vaani.Maui.SmokeTest/Vaani.Maui.SmokeTest.csproj --configuration Release --framework net10.0-android -p:AndroidPackageFormat=apk
 
+      - name: Publish MAUI Blazor Hybrid Release APK
+        run: dotnet publish src/Vaani.Maui.BlazorSmokeTest/Vaani.Maui.BlazorSmokeTest.csproj --configuration Release --framework net10.0-android -p:AndroidPackageFormat=apk
+
       - name: Resolve release tag
         id: release
         shell: pwsh
@@ -58,5 +61,7 @@ jobs:
           tag_name: ${{ steps.release.outputs.tag }}
           name: MAUI Smoke Test ${{ steps.release.outputs.tag }}
           generate_release_notes: true
-          files: src/Vaani.Maui.SmokeTest/bin/Release/net10.0-android/publish/*.apk
+          files: |
+            src/Vaani.Maui.SmokeTest/bin/Release/net10.0-android/publish/*.apk
+            src/Vaani.Maui.BlazorSmokeTest/bin/Release/net10.0-android/publish/*.apk
           fail_on_unmatched_files: true
