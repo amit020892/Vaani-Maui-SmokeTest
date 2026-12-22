@@ -1,0 +1,60 @@
+name: Build Android APK and Publish GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (leave empty to generate one)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build MAUI Android APK and publish release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Restore
+        run: dotnet restore Vaani.Maui.SmokeTest.sln
+
+      - name: Publish Android Release APK
+        run: dotnet publish src/Vaani.Maui.SmokeTest/Vaani.Maui.SmokeTest.csproj --configuration Release --framework net10.0-android -p:AndroidPackageFormat=apk
+
+      - name: Resolve release tag
+        id: release
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "push") {
+            $tag = "${{ github.ref_name }}"
+          } else {
+            $tag = "${{ inputs.release_tag }}"
+            if ([string]::IsNullOrWhiteSpace($tag)) {
+              $tag = "v1.0.${{ github.run_number }}"
+            }
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release.outputs.tag }}
+          name: MAUI Smoke Test ${{ steps.release.outputs.tag }}
+          generate_release_notes: true
+          files: src/Vaani.Maui.SmokeTest/bin/Release/net10.0-android/publish/*.apk
+          fail_on_unmatched_files: true
