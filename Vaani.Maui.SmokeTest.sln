@@ -4,6 +4,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Vaani.Maui.SmokeTest", "src\Vaani.Maui.SmokeTest\Vaani.Maui.SmokeTest.csproj", "{2D90B7B5-1B72-4D64-AB7A-7C5A94E0A401}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Vaani.Maui.BlazorSmokeTest", "src\\Vaani.Maui.BlazorSmokeTest\\Vaani.Maui.BlazorSmokeTest.csproj", "{7E5E8F31-AC44-4A15-8D21-51C9C30B7A22}"
+EndProject
 Global
  GlobalSection(SolutionConfigurationPlatforms) = preSolution
   Debug|Any CPU = Debug|Any CPU
@@ -14,5 +16,9 @@ Global
   {2D90B7B5-1B72-4D64-AB7A-7C5A94E0A401}.Debug|Any CPU.Build.0 = Debug|Any CPU
   {2D90B7B5-1B72-4D64-AB7A-7C5A94E0A401}.Release|Any CPU.ActiveCfg = Release|Any CPU
   {2D90B7B5-1B72-4D64-AB7A-7C5A94E0A401}.Release|Any CPU.Build.0 = Release|Any CPU
+  {7E5E8F31-AC44-4A15-8D21-51C9C30B7A22}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+  {7E5E8F31-AC44-4A15-8D21-51C9C30B7A22}.Debug|Any CPU.Build.0 = Debug|Any CPU
+  {7E5E8F31-AC44-4A15-8D21-51C9C30B7A22}.Release|Any CPU.ActiveCfg = Release|Any CPU
+  {7E5E8F31-AC44-4A15-8D21-51C9C30B7A22}.Release|Any CPU.Build.0 = Release|Any CPU
  EndGlobalSection
 EndGlobal
