@@ -1,0 +1,27 @@
+name: Build Android MAUI Smoke Test
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet workload install maui-android
+        name: Install MAUI Android workload
+      - run: dotnet restore Vaani.Maui.SmokeTest.sln
+        name: Restore
+      - run: dotnet publish src/Vaani.Maui.SmokeTest/Vaani.Maui.SmokeTest.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
+        name: Build Android Release APK
+      - uses: actions/upload-artifact@v4
+        name: Upload APK
+        with:
+          name: maui-smoke-test-android-apk
+          path: src/Vaani.Maui.SmokeTest/bin/Release/net10.0-android/publish/*.apk
+          if-no-files-found: error
