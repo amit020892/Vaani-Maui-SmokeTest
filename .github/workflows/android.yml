@@ -1,4 +1,4 @@
-name: Build Android MAUI Smoke Test
+name: Build Android MAUI Smoke Tests
 
 on:
   push:
@@ -13,15 +13,23 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet workload install maui-android
-        name: Install MAUI Android workload
-      - run: dotnet restore Vaani.Maui.SmokeTest.sln
-        name: Restore
-      - run: dotnet publish src/Vaani.Maui.SmokeTest/Vaani.Maui.SmokeTest.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
-        name: Build Android Release APK
-      - uses: actions/upload-artifact@v4
-        name: Upload APK
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+      - name: Restore
+        run: dotnet restore Vaani.Maui.SmokeTest.sln
+      - name: Build native MAUI APK
+        run: dotnet publish src/Vaani.Maui.SmokeTest/Vaani.Maui.SmokeTest.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
+      - name: Upload native MAUI APK
+        uses: actions/upload-artifact@v4
         with:
-          name: maui-smoke-test-android-apk
+          name: native-maui-smoke-test-apk
           path: src/Vaani.Maui.SmokeTest/bin/Release/net10.0-android/publish/*.apk
+          if-no-files-found: error
+      - name: Build MAUI Blazor Hybrid APK
+        run: dotnet publish src/Vaani.Maui.BlazorSmokeTest/Vaani.Maui.BlazorSmokeTest.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
+      - name: Upload MAUI Blazor Hybrid APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: maui-blazor-smoke-test-apk
+          path: src/Vaani.Maui.BlazorSmokeTest/bin/Release/net10.0-android/publish/*.apk
           if-no-files-found: error
