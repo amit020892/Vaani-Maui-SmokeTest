@@ -1,67 +1,64 @@
-name: Build Android APK and Publish GitHub Release
+name: Publish MAUI Blazor APK to GitHub Release
 
 on:
-  push:
-    branches:
-      - main
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
+      build_run_id:
+        description: "Successful Android build workflow run ID containing the APK artifact"
+        required: true
+        type: string
       release_tag:
-        description: "Release tag (leave empty to generate one)"
+        description: "GitHub release tag (for example v1.0.0); leave blank to generate one"
         required: false
         type: string
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
-  build-and-release:
-    name: Build MAUI Android APK and publish release
-    runs-on: windows-latest
+  release:
+    name: Publish previously built APK
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-
-      - name: Set up .NET 10
-        uses: actions/setup-dotnet@v4
+      - name: Download APK from selected build run
+        uses: actions/download-artifact@v4
         with:
-          dotnet-version: "10.0.x"
+          name: maui-blazor-smoke-test-apk
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release-apk
 
-      - name: Install MAUI Android workload
-        run: dotnet workload install maui-android
-
-      - name: Restore
-        run: dotnet restore Vaani.Maui.SmokeTest.sln
-
-      - name: Publish Android Release APK
-        run: dotnet publish src/Vaani.Maui.SmokeTest/Vaani.Maui.SmokeTest.csproj --configuration Release --framework net10.0-android -p:AndroidPackageFormat=apk
-
-      - name: Publish MAUI Blazor Hybrid Release APK
-        run: dotnet publish src/Vaani.Maui.BlazorSmokeTest/Vaani.Maui.BlazorSmokeTest.csproj --configuration Release --framework net10.0-android -p:AndroidPackageFormat=apk
+      - name: Verify APK artifact
+        shell: bash
+        run: |
+          shopt -s nullglob
+          apks=(release-apk/*.apk)
+          if [ ${#apks[@]} -eq 0 ]; then
+            echo "No APK found in the selected build artifact."
+            exit 1
+          fi
+          printf 'Found APK: %s\n' "${apks[@]}"
 
       - name: Resolve release tag
         id: release
-        shell: pwsh
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
-          if ("${{ github.event_name }}" -eq "push") {
-            $tag = "${{ github.ref_name }}"
-          } else {
-            $tag = "${{ inputs.release_tag }}"
-            if ([string]::IsNullOrWhiteSpace($tag)) {
-              $tag = "v1.0.${{ github.run_number }}"
-            }
-          }
-          "tag=$tag" >> $env:GITHUB_OUTPUT
+          tag="$INPUT_TAG"
+          if [ -z "$tag" ]; then
+            tag="v1.0.$RUN_NUMBER"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release.outputs.tag }}
-          name: MAUI Smoke Test ${{ steps.release.outputs.tag }}
+          target_commitish: main
+          name: Vaani MAUI Blazor Smoke Test ${{ steps.release.outputs.tag }}
           generate_release_notes: true
-          files: |
-            src/Vaani.Maui.SmokeTest/bin/Release/net10.0-android/publish/*.apk
-            src/Vaani.Maui.BlazorSmokeTest/bin/Release/net10.0-android/publish/*.apk
+          files: release-apk/*.apk
           fail_on_unmatched_files: true

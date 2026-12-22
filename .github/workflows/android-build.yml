@@ -1,0 +1,44 @@
+name: Build MAUI Blazor Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: maui-blazor-android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build MAUI Blazor Hybrid APK
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Restore
+        run: dotnet restore src/Vaani.Maui.BlazorSmokeTest/Vaani.Maui.BlazorSmokeTest.csproj
+
+      - name: Publish Android APK
+        run: dotnet publish src/Vaani.Maui.BlazorSmokeTest/Vaani.Maui.BlazorSmokeTest.csproj --configuration Release --framework net10.0-android -p:AndroidPackageFormat=apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: maui-blazor-smoke-test-apk
+          path: src/Vaani.Maui.BlazorSmokeTest/bin/Release/net10.0-android/publish/*.apk
+          if-no-files-found: error
+          retention-days: 30
