@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Components.WebView.Maui;
 using Microsoft.Extensions.Logging;
+
 namespace Vaani.Maui.BlazorSmokeTest;
+
 public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
